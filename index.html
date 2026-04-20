@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Tin Học Lớp 5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #78c2ad;
+            --secondary-color: #f3969a;
+            --bg-color: #f0f7f4;
+            --text-color: #444;
+            --white: #ffffff;
+            --correct: #4caf50;
+            --wrong: #f44336;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        #progress {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            min-height: 80px;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: 2px solid #eee;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        button:hover {
+            background: #f9f9f9;
+            border-color: var(--primary-color);
+        }
+
+        button.correct {
+            background: var(--correct) !important;
+            color: white;
+            border-color: var(--correct);
+        }
+
+        button.wrong {
+            background: var(--wrong) !important;
+            color: white;
+            border-color: var(--wrong);
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Flashcard Styles */
+        .flashcard {
+            perspective: 1000px;
+            width: 100%;
+            height: 200px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px dashed var(--primary-color);
+            background: #fff;
+        }
+
+        .back {
+            background: #e8f5e9;
+            transform: rotateY(180deg);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        #next-btn, #submit-btn {
+            margin-top: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+        }
+
+        .hidden { display: none; }
+
+        #result-screen {
+            padding: 40px 10px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 20px auto;
+            font-weight: bold;
+        }
+
+        @media (max-width: 480px) {
+            #game-container {
+                padding: 20px;
+            }
+            h1 { font-size: 1.2rem; }
+            .question-box { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Màn hình bắt đầu -->
+        <div id="start-screen">
+            <h1>ÔN TẬP TIN HỌC LỚP 5</h1>
+            <p style="margin-bottom: 20px;">Chào mừng con đến với trò chơi ôn tập cuối năm!</p>
+            <button id="start-btn" style="background: var(--primary-color); color: white; width: 100%;">Bắt đầu ngay</button>
+        </div>
+
+        <!-- Màn hình câu hỏi -->
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-bar">
+                <div id="progress"></div>
+            </div>
+            <div id="question-text" class="question-box"></div>
+            
+            <div id="answer-area">
+                <!-- Vùng này sẽ thay đổi theo loại câu hỏi -->
+            </div>
+
+            <div id="feedback" class="feedback"></div>
+            <button id="submit-btn" class="hidden">Kiểm tra</button>
+            <button id="next-btn" class="hidden">Câu tiếp theo</button>
+        </div>
+
+        <!-- Màn hình kết quả -->
+        <div id="result-screen" class="hidden">
+            <h1>Chúc mừng con đã hoàn thành!</h1>
+            <div class="score-circle" id="final-score">0/0</div>
+            <p id="result-text"></p>
+            <button onclick="location.reload()" style="margin-top: 20px; background: var(--secondary-color); color: white; width: 100%;">Chơi lại</button>
+        </div>
+    </div>
+
+    <script>
+        // DỮ LIỆU CÂU HỎI (Nội dung từ đề cương Tin học 5)
+        const questions = [
+            {
+                type: 'choice',
+                question: 'Câu 1: Scratch là gì?',
+                options: ['Một phần mềm game', 'Một ngôn ngữ lập trình', 'Một trang web', 'Một phần mềm Microsoft'],
+                answer: 'Một ngôn ngữ lập trình'
+            },
+            {
+                type: 'choice',
+                question: 'Câu 2: Cấu trúc rẽ nhánh có mấy loại?',
+                options: ['1', '2', '3', '4'],
+                answer: '2'
+            },
+            {
+                type: 'bool',
+                question: 'Câu 3: Scratch có các lệnh điều khiển cấu trúc lặp thuộc nhóm lệnh Điều khiển.',
+                answer: 'Đúng'
+            },
+            {
+                type: 'fill',
+                question: 'Câu 4: Đại lượng có giá trị có thể thay đổi trong quá trình thực hiện chương trình gọi là gì?',
+                answer: 'Biến'
+            },
+            {
+                type: 'choice',
+                question: 'Câu 5: Trong Scratch, thông tin nhập từ bàn phím được lưu ở đâu?',
+                options: ['Biến "trả lời"', 'Bộ nhớ máy tính', 'Biến "câu hỏi"', 'Sân khấu'],
+                answer: 'Biến "trả lời"'
+            },
+            {
+                type: 'choice',
+                question: 'Câu 6: Mục đích của chạy thử chương trình là để làm gì?',
+                options: ['Để sửa lỗi', 'Để xác định kết quả', 'Để phát hiện thuật toán', 'Để phát hiện lỗi'],
+                answer: 'Để phát hiện lỗi'
+            },
+            {
+                type: 'match',
+                question: 'Câu 7: Hãy chọn cách ghép đúng: "Nếu chạm vào cạnh" nối với...',
+                options: ['Bật lại', 'Dừng lại', 'Biến mất', 'Quay vòng'],
+                answer: 'Bật lại'
+            },
+            {
+                type: 'flashcard',
+                question: 'Câu 8: Flashcard: Biểu thức có nhiều phép toán trong Scratch thực hiện theo thứ tự nào?',
+                answer: 'Thực hiện theo thứ tự từ trong ra ngoài.'
+            },
+            {
+                type: 'fill',
+                question: 'Câu 9: Để thay đổi động tác của nhân vật, em sử dụng lệnh "trang phục ..." (điền 1 từ còn thiếu)',
+                answer: 'kế tiếp'
+            },
+            {
+                type: 'choice',
+                question: 'Câu 10: Hành động rẽ trái hoặc phải của ô tô được mô tả bằng cấu trúc gì?',
+                options: ['Tuần tự', 'Lặp', 'Rẽ nhánh', 'Quay lui'],
+                answer: 'Rẽ nhánh'
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const answerArea = document.getElementById('answer-area');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress');
+
+        document.getElementById('start-btn').addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', loadNextQuestion);
+        submitBtn.addEventListener('click', checkFillAnswer);
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            feedback.style.display = 'none';
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            answerArea.innerHTML = '';
+            
+            const q = questions[currentQuestionIndex];
+            questionText.innerText = q.question;
+            progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+
+            if (q.type === 'choice' || q.type === 'match') {
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.innerText = opt;
+                    btn.onclick = () => selectAnswer(btn, opt, q.answer);
+                    answerArea.appendChild(btn);
+                });
+            } else if (q.type === 'bool') {
+                ['Đúng', 'Sai'].forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.innerText = opt;
+                    btn.onclick = () => selectAnswer(btn, opt, q.answer);
+                    answerArea.appendChild(btn);
+                });
+            } else if (q.type === 'fill') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'input-box';
+                input.placeholder = 'Nhập câu trả lời của con...';
+                input.id = 'fill-input';
+                answerArea.appendChild(input);
+                submitBtn.classList.remove('hidden');
+            } else if (q.type === 'flashcard') {
+                const card = document.createElement('div');
+                card.className = 'flashcard';
+                card.innerHTML = `
+                    <div class="flashcard-inner">
+                        <div class="front">Nhấn để xem đáp án</div>
+                        <div class="back">${q.answer}</div>
+                    </div>
+                `;
+                card.onclick = () => {
+                    card.classList.toggle('flipped');
+                    if (!isAnswered) {
+                        isAnswered = true;
+                        score++; // Tự luận mặc định cho điểm khi bé tự xem đáp án
+                        nextBtn.classList.remove('hidden');
+                    }
+                };
+                answerArea.appendChild(card);
+            }
+        }
+
+        function selectAnswer(btn, selected, correct) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const buttons = answerArea.querySelectorAll('button');
+            if (selected === correct) {
+                btn.classList.add('correct');
+                showFeedback(true, `Chính xác! Đáp án là: ${correct}`);
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                buttons.forEach(b => {
+                    if (b.innerText === correct) b.classList.add('correct');
+                });
+                showFeedback(false, `Chưa đúng rồi. Đáp án đúng là: ${correct}`);
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        function checkFillAnswer() {
+            const input = document.getElementById('fill-input');
+            const userVal = input.value.trim().toLowerCase();
+            const correctVal = questions[currentQuestionIndex].answer.toLowerCase();
+
+            if (!userVal) return;
+            isAnswered = true;
+            submitBtn.classList.add('hidden');
+
+            if (userVal === correctVal) {
+                input.style.borderColor = 'var(--correct)';
+                showFeedback(true, `Tuyệt vời! Con đã trả lời đúng.`);
+                score++;
+            } else {
+                input.style.borderColor = 'var(--wrong)';
+                showFeedback(false, `Tiếc quá. Đáp án đúng là: ${questions[currentQuestionIndex].answer}`);
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedback.innerText = text;
+            feedback.style.display = 'block';
+            feedback.style.color = isCorrect ? 'var(--correct)' : 'var(--wrong)';
+        }
+
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+            
+            let msg = "";
+            const percent = (score / questions.length) * 100;
+            if (percent >= 80) msg = "Con thật xuất sắc! Hãy phát huy nhé.";
+            else if (percent >= 50) msg = "Con làm khá tốt, hãy ôn tập thêm chút nữa nhé!";
+            else msg = "Con cần cố gắng ôn tập kỹ hơn nha!";
+            
+            document.getElementById('result-text').innerText = msg;
+        }
+    </script>
+</body>
+</html>
